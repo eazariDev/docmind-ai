@@ -176,3 +176,11 @@ def test_demo_workspace_seeded():
     chat = client.post("/api/v1/chat", headers=DEMO,
                        json={"question": "What is your returns policy?"}).json()
     assert chat["citations"] and "30 days" in chat["answer"]
+
+
+def test_demo_session_returns_generated_key():
+    r = client.get("/api/v1/demo-session")
+    assert r.status_code == 200
+    assert r.json()["api_key"] == settings.demo_api_key
+    assert settings.demo_api_key.startswith("dm_demo_")
+    assert len(settings.demo_api_key) > 20

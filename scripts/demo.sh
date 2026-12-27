@@ -2,7 +2,7 @@
 # DocMind AI — 60-second API demo (server must be running: make dev)
 set -euo pipefail
 BASE="${BASE:-http://localhost:8000}"
-KEY="${DOCMIND_API_KEY:-dm_demo_local_only_change_me}"
+KEY="${DOCMIND_API_KEY:-$(curl -s "$BASE/api/v1/demo-session" | python3 -c 'import sys,json;print(json.load(sys.stdin)["api_key"])')}"
 AUTH=(-H "X-API-Key: $KEY" -H "Content-Type: application/json")
 
 echo "== Health =="

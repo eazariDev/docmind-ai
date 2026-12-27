@@ -1,11 +1,16 @@
 /* DocMind AI — shared browser helpers (no external dependencies). */
 window.DocMind = (() => {
-  const DEMO_KEY = "dm_demo_local_only_change_me";
+  let demoKey = "";
+  const demoReady = fetch("/api/v1/demo-session")
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => { if (d) demoKey = d.api_key; })
+    .catch(() => {});
   const store = {
-    get key() { return localStorage.getItem("docmind_api_key") || DEMO_KEY; },
+    get key() { return localStorage.getItem("docmind_api_key") || demoKey; },
     set key(v) { localStorage.setItem("docmind_api_key", v); },
   };
   async function api(path, options = {}) {
+    await demoReady;
     const res = await fetch(path, {
       ...options,
       headers: { "Content-Type": "application/json", "X-API-Key": store.key,
@@ -87,5 +92,5 @@ window.DocMind = (() => {
       b.addEventListener("click", () => ask(b.dataset.question)));
     return { ask };
   }
-  return { api, toast, esc, mountChat, store, DEMO_KEY };
+  return { api, toast, esc, mountChat, store, get DEMO_KEY() { return demoKey; }, demoReady };
 })();

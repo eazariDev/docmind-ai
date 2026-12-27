@@ -18,7 +18,7 @@ curl -H "X-API-Key: dm_live_…" http://localhost:8000/api/v1/workspace
 - Rate limits are **per API key**, by plan (Starter 60/min, Growth 300/min,
   Scale 1,200/min). Responses carry `X-RateLimit-Limit` /
   `X-RateLimit-Remaining`; excess returns `429` with `Retry-After: 60`.
-- Demo mode: key `dm_demo_local_only_change_me` (admin, demo workspace).
+- Demo mode: per-process generated key from `GET /api/v1/demo-session` (admin, demo workspace).
   Disable with `DOCMIND_DEMO_MODE=false` in production.
 
 ## Endpoints

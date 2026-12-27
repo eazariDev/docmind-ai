@@ -18,6 +18,7 @@ import asyncio
 import hashlib
 import json
 import logging
+import secrets
 import time
 from collections import defaultdict, deque
 from pathlib import Path
@@ -60,6 +61,8 @@ _hits: dict[str, deque] = defaultdict(deque)
 def _seed_demo() -> None:
     if not settings.demo_mode or DEMO_WORKSPACE_ID in platform.workspaces:
         return
+    if not settings.demo_api_key:  # per-process generated demo key
+        settings.demo_api_key = f"dm_demo_{secrets.token_urlsafe(24)}"
     platform.create_workspace(DEMO_WORKSPACE_NAME, plan="growth",
                               workspace_id=DEMO_WORKSPACE_ID)
     platform.create_api_key(DEMO_WORKSPACE_ID, name="demo-admin",
@@ -209,6 +212,14 @@ async def metrics():
     return {**_metrics, "uptime_seconds": round(time.time() - _metrics["started_at"], 1),
             "store": await store.stats(),
             "workspaces": len(platform.workspaces)}
+
+
+@app.get("/api/v1/demo-session")
+async def demo_session():
+    """Demo mode only: hand the browser UI its per-process demo key."""
+    if not settings.demo_mode:
+        raise HTTPException(404, "demo mode is disabled")
+    return {"demo_mode": True, "api_key": settings.demo_api_key}
 
 
 @app.get("/api/v1/plans")

@@ -25,7 +25,7 @@ make install && make dev
 
 No API key or network needed: demo mode seeds a sample workspace (returns,
 shipping, billing, account policies) and a local demo key
-(`dm_demo_local_only_change_me`, prefilled in the UI). It runs fully offline
+(generated per process, fetched by the UI from `/api/v1/demo-session`). It runs fully offline
 with local TF-IDF embeddings and extractive cited answers, and upgrades to any
 OpenAI-compatible embeddings/LLM provider via environment variables.
 
@@ -102,7 +102,7 @@ this portfolio piece.
 ## API in 60 seconds
 
 ```bash
-KEY=dm_demo_local_only_change_me   # demo key; production keys are dm_live_…
+KEY=$(curl -s localhost:8000/api/v1/demo-session | python3 -c 'import sys,json;print(json.load(sys.stdin)["api_key"])')  # per-process demo key
 
 curl -H "X-API-Key: $KEY" localhost:8000/api/v1/workspace
 

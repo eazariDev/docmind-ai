@@ -16,10 +16,12 @@ class Settings(BaseSettings):
     version: str = "2.0.0"
     env: str = "dev"
 
-    # Demo mode seeds a demo workspace + sample documents and enables the
-    # well-known local demo API key below. MUST be disabled in production.
+    # Demo mode seeds a demo workspace + sample documents. The demo API key
+    # is generated per process at startup unless DOCMIND_DEMO_API_KEY is set
+    # in the environment — never hardcode a real key here. Demo mode MUST be
+    # disabled in production.
     demo_mode: bool = True
-    demo_api_key: str = "dm_demo_local_only_change_me"
+    demo_api_key: str = ""
     # Bootstrap key allowed to create workspaces in production. Empty = only
     # the demo admin key (demo mode) can create workspaces.
     bootstrap_api_key: str = ""
@@ -31,7 +33,7 @@ class Settings(BaseSettings):
     chat_model: str = "gpt-4o-mini"
 
     redis_url: str = _legacy("REDIS_URL")          # e.g. redis://localhost:6379/0
-    database_url: str = _legacy("DATABASE_URL")    # Postgres/pgvector in production
+    database_url: str = _legacy("DATABASE_URL")  # env only; no default credentials
 
     rate_limit_per_minute: int = 60                # default per-API-key limit
     chunk_size: int = 800
