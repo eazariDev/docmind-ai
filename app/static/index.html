@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DocMind AI — Support &amp; knowledge assistant for businesses</title>
+<meta name="description" content="Turn your help centre, policies and product docs into a cited, always-on support assistant. Multi-workspace, API keys, analytics.">
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <nav class="nav">
+      <a class="logo" href="/"><span class="logo-mark">◆</span> DocMind&nbsp;AI</a>
+      <span class="spacer"></span>
+      <a href="#demo">Live demo</a><a href="#features">Features</a>
+      <a href="#pricing">Pricing</a><a href="/admin">Admin dashboard</a><a href="/docs">API docs</a>
+    </nav>
+    <div class="hero">
+      <h1>Your docs, answering<br><span class="grad">customer questions 24/7</span></h1>
+      <p>DocMind AI turns help-centre articles, policies and product documentation into a
+         support assistant that answers with citations — so customers get instant,
+         trustworthy replies and your team handles only the hard cases.</p>
+      <div class="pills">
+        <span class="pill">Cited answers</span><span class="pill">Multi-workspace</span>
+        <span class="pill">API keys &amp; rate limits</span><span class="pill">Usage analytics</span>
+        <span class="pill">Embeddable widget</span><span class="pill">Self-hostable</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+  <section id="demo" class="card chat-card">
+    <div class="chat-head">
+      <div class="avatar">D</div>
+      <div>
+        <div class="name">DocMind Assistant <span class="dot"></span></div>
+        <div class="sub">Demo workspace · sample store policies · answers cite their sources</div>
+      </div>
+    </div>
+    <div class="chat-log" id="chat-log">
+      <div class="msg bot">Hi! I answer from this business's documents. Try asking about returns, shipping, billing or passwords — every answer shows its sources.</div>
+    </div>
+    <div class="suggestions">
+      <button data-question="What is your returns and refund policy?">Returns policy</button>
+      <button data-question="How long does shipping take and what does it cost?">Shipping</button>
+      <button data-question="Which payment methods do you accept?">Payment methods</button>
+      <button data-question="How do I reset my password?">Reset password</button>
+    </div>
+    <form class="chat-form" id="chat-form">
+      <input id="chat-input" placeholder="Ask a question about the documents…" autocomplete="off">
+      <button class="btn" type="submit">Send</button>
+    </form>
+  </section>
+
+  <h2 class="section-title" id="features">Built like a product, not a demo</h2>
+  <p class="section-sub">Everything a business needs to run an AI support assistant safely:
+     tenancy, keys, observability and quality feedback — on an async FastAPI core.</p>
+  <div class="grid cols-3">
+    <div class="card feature"><div class="icon">▦</div><h3>Multi-workspace tenancy</h3>
+      <p>Each business gets an isolated workspace. Documents, conversations and analytics
+         are scoped per workspace — tenants can never see each other's data.</p></div>
+    <div class="card feature"><div class="icon">⚿</div><h3>API keys &amp; scopes</h3>
+      <p>Hashed keys with read / chat / admin scopes, shown once at creation, revocable
+         instantly, with per-key rate limits by plan.</p></div>
+    <div class="card feature"><div class="icon">❝</div><h3>Cited, grounded answers</h3>
+      <p>Retrieval over your documents with source chunks and scores on every answer —
+         auditable grounding instead of confident guessing.</p></div>
+    <div class="card feature"><div class="icon">◈</div><h3>Agent tool calling</h3>
+      <p>An agent loop routes questions to tools (document search, calculator, your own
+         APIs next) and exposes every tool call for observability.</p></div>
+    <div class="card feature"><div class="icon">▥</div><h3>Analytics &amp; feedback</h3>
+      <p>Chat volume, latency, top questions and thumbs-up/down satisfaction in the admin
+         dashboard — plus a full audit log of admin actions.</p></div>
+    <div class="card feature"><div class="icon">⧉</div><h3>Embed anywhere</h3>
+      <p>Drop the chat widget into any website with one script tag, or use the REST/SSE API
+         and OpenAPI docs to build your own front end.</p></div>
+  </div>
+
+  <h2 class="section-title" id="pricing">Simple, predictable pricing</h2>
+  <p class="section-sub">Example productised pricing for a hosted deployment.
+     Self-hosting and custom integration are available — see the README.</p>
+  <div class="grid cols-3">
+    <div class="card price-card"><h3>Starter</h3><div class="price">$49<small>/mo</small></div>
+      <ul><li>1 workspace</li><li>200 documents</li><li>2,000 chats / month</li>
+          <li>60 requests / minute</li><li>Chat widget + API</li></ul>
+      <a class="btn ghost" style="color:var(--brand);border-color:var(--line)" href="/admin">Try the demo</a></div>
+    <div class="card price-card popular"><span class="badge">Most popular</span>
+      <h3>Growth</h3><div class="price">$149<small>/mo</small></div>
+      <ul><li>5 workspaces</li><li>2,000 documents</li><li>20,000 chats / month</li>
+          <li>300 requests / minute</li><li>Analytics + audit log</li></ul>
+      <a class="btn" href="/admin">Try the demo</a></div>
+    <div class="card price-card"><h3>Scale</h3><div class="price">$399<small>/mo</small></div>
+      <ul><li>25 workspaces</li><li>20,000 documents</li><li>200,000 chats / month</li>
+          <li>1,200 requests / minute</li><li>Priority support</li></ul>
+      <a class="btn ghost" style="color:var(--brand);border-color:var(--line)" href="/admin">Try the demo</a></div>
+  </div>
+</main>
+
+<footer>
+  DocMind AI — a portfolio product by <b>Erfan Azari</b>, Backend &amp; AI Engineer.<br>
+  Demo workspace uses sample data. · <a href="/docs">API documentation</a> ·
+  <a href="/admin">Admin dashboard</a> · <a href="/widget">Chat widget</a>
+</footer>
+<script src="/static/app.js"></script>
+<script>
+  DocMind.mountChat({ log: document.getElementById("chat-log"),
+                      form: document.getElementById("chat-form"),
+                      input: document.getElementById("chat-input") });
+</script>
+</body>
+</html>

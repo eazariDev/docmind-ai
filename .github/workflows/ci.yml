@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+      - name: Lint
+        run: |
+          pip install ruff
+          ruff check app tests scripts
+      - name: Test
+        run: pytest -q
+      - name: Benchmark smoke
+        run: python scripts/benchmark.py --rounds 5
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t docmind-ai:ci .
+      - name: Smoke test container
+        run: |
+          docker run -d --name docmind -p 8000:8000 docmind-ai:ci
+          for i in $(seq 1 20); do
+            curl -fs http://localhost:8000/health && break || sleep 1
+          done
+          curl -fs http://localhost:8000/health
+          curl -fs http://localhost:8000/ | grep -q "DocMind"

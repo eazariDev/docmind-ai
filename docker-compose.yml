@@ -1,0 +1,21 @@
+services:
+  api:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      # Demo mode on for evaluation. For production set DOCMIND_DEMO_MODE=false
+      # and DOCMIND_BOOTSTRAP_API_KEY to a long random secret.
+      DOCMIND_DEMO_MODE: "true"
+      DOCMIND_REDIS_URL: redis://redis:6379/0
+      DOCMIND_DATABASE_URL: postgresql://docmind:docmind@postgres:5432/docmind
+      # DOCMIND_OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    depends_on: [redis, postgres]
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment: {POSTGRES_USER: docmind, POSTGRES_PASSWORD: docmind, POSTGRES_DB: docmind}
+    ports: ["5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+volumes: {pgdata: {}}

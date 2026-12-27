@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DocMind AI — Admin dashboard</title>
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="sidebar">
+    <a class="logo" href="/"><span class="logo-mark">◆</span> DocMind&nbsp;AI</a>
+    <a href="#overview" class="active">Overview</a>
+    <a href="#documents">Documents</a>
+    <a href="#conversations">Conversations</a>
+    <a href="#keys">API keys</a>
+    <a href="#audit">Audit log</a>
+    <a href="/">← Public site</a>
+    <a href="/docs">API docs</a>
+  </aside>
+
+  <main class="admin-main">
+    <h1>Admin dashboard</h1>
+    <p class="sub" id="workspace-line">Loading workspace…</p>
+    <div class="notice"><b>Demo mode:</b> you are signed in with the local demo API key and
+      sample data. In production, disable demo mode, set a bootstrap key, and issue
+      per-workspace keys from here.</div>
+
+    <section id="overview">
+      <div class="stat-grid">
+        <div class="stat"><div class="label">Chats</div><div class="value" id="st-chats">–</div>
+          <div class="hint" id="st-convs">– conversations</div></div>
+        <div class="stat"><div class="label">Documents</div><div class="value" id="st-docs">–</div>
+          <div class="hint" id="st-chunks">– chunks indexed</div></div>
+        <div class="stat"><div class="label">Satisfaction</div><div class="value" id="st-sat">–</div>
+          <div class="hint" id="st-fb">no feedback yet</div></div>
+        <div class="stat"><div class="label">Avg latency</div><div class="value" id="st-lat">–</div>
+          <div class="hint">per chat answer</div></div>
+      </div>
+      <div class="panel"><h2>Chats — last 7 days</h2><div class="bars" id="bars"></div></div>
+      <div class="panel"><h2>Top questions</h2><div id="top-questions">No chats yet — ask something on the home page.</div></div>
+    </section>
+
+    <section id="documents" class="panel">
+      <h2>Documents</h2>
+      <table><thead><tr><th>Title</th><th>Chunks</th><th>Characters</th><th></th></tr></thead>
+      <tbody id="doc-rows"><tr><td colspan="4">Loading…</td></tr></tbody></table>
+      <h2 style="margin-top:26px">Add a document</h2>
+      <form id="doc-form">
+        <div class="field"><label for="doc-title">Title</label>
+          <input id="doc-title" required maxlength="200" placeholder="e.g. Warranty policy"></div>
+        <div class="field"><label for="doc-text">Content</label>
+          <textarea id="doc-text" required rows="5" placeholder="Paste the document text…"></textarea></div>
+        <button class="btn small" type="submit">Ingest document</button>
+      </form>
+    </section>
+
+    <section id="conversations" class="panel">
+      <h2>Recent conversations</h2>
+      <table><thead><tr><th>Title</th><th>Messages</th><th>Started</th></tr></thead>
+      <tbody id="conv-rows"><tr><td colspan="3">Loading…</td></tr></tbody></table>
+    </section>
+
+    <section id="keys" class="panel">
+      <h2>API keys</h2>
+      <table><thead><tr><th>Name</th><th>Key</th><th>Scopes</th><th>Last used</th><th></th></tr></thead>
+      <tbody id="key-rows"><tr><td colspan="5">Loading…</td></tr></tbody></table>
+      <form id="key-form" style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+        <input id="key-name" placeholder="Key name (e.g. website-widget)" required
+               style="flex:1;min-width:220px;border:1px solid var(--line);border-radius:12px;padding:11px 14px">
+        <select id="key-scopes" style="border:1px solid var(--line);border-radius:12px;padding:11px 14px">
+          <option value="chat">chat only (widget)</option>
+          <option value="read,chat">read + chat</option>
+          <option value="read,chat,admin">admin</option>
+        </select>
+        <button class="btn small" type="submit">Create key</button>
+      </form>
+      <p class="mono hidden" id="new-key" style="margin-top:14px;word-break:break-all"></p>
+      <h2 style="margin-top:26px">Use a different API key</h2>
+      <form id="switch-key" style="display:flex;gap:10px;flex-wrap:wrap">
+        <input id="switch-key-input" placeholder="Paste an API key to view its workspace"
+               style="flex:1;min-width:260px;border:1px solid var(--line);border-radius:12px;padding:11px 14px">
+        <button class="btn small" type="submit">Switch</button>
+        <button class="btn small danger" type="button" id="reset-key">Reset to demo key</button>
+      </form>
+    </section>
+
+    <section id="audit" class="panel">
+      <h2>Audit log</h2>
+      <table><thead><tr><th>When</th><th>Action</th><th>Detail</th></tr></thead>
+      <tbody id="audit-rows"><tr><td colspan="3">Loading…</td></tr></tbody></table>
+    </section>
+  </main>
+</div>
+<script src="/static/app.js"></script>
+<script>
+const { api, toast, esc } = DocMind;
+const fmtDate = (ts) => new Date(ts * 1000).toLocaleString();
+
+async function refresh() {
+  try {
+    const [ws, an, docs, convs, keys, audit] = await Promise.all([
+      api("/api/v1/workspace"), api("/api/v1/analytics"), api("/api/v1/documents"),
+      api("/api/v1/conversations?limit=10"), api("/api/v1/api-keys"),
+      api("/api/v1/audit-log?limit=15"),
+    ]);
+    document.getElementById("workspace-line").textContent =
+      `${ws.name} · ${ws.plan_details.name} plan ($${ws.plan_details.price_usd_month}/mo) · workspace ${ws.id}`;
+    document.getElementById("st-chats").textContent = an.totals.chats;
+    document.getElementById("st-convs").textContent = `${an.totals.conversations} conversations`;
+    document.getElementById("st-docs").textContent = an.totals.documents;
+    document.getElementById("st-chunks").textContent = `${an.totals.chunks} chunks indexed`;
+    const sat = an.quality.satisfaction_rate;
+    document.getElementById("st-sat").textContent = sat === null ? "–" : Math.round(sat * 100) + "%";
+    document.getElementById("st-fb").textContent =
+      `${an.quality.feedback_up} 👍 · ${an.quality.feedback_down} 👎`;
+    document.getElementById("st-lat").textContent =
+      an.latency_ms.avg === null ? "–" : an.latency_ms.avg + " ms";
+    const max = Math.max(1, ...an.daily_chats_7d.map(d => d.chats));
+    document.getElementById("bars").innerHTML = an.daily_chats_7d.map(d =>
+      `<div class="bar-col"><span class="n">${d.chats}</span>
+       <div class="bar" style="height:${Math.max(4, d.chats / max * 92)}px"></div>
+       <span class="d">${d.date.slice(5)}</span></div>`).join("");
+    document.getElementById("top-questions").innerHTML = an.top_questions.length
+      ? "<table>" + an.top_questions.map(q =>
+          `<tr><td>${esc(q.question)}</td><td style="text-align:right"><b>${q.count}</b></td></tr>`).join("") + "</table>"
+      : "No chats yet — ask something on the home page.";
+    document.getElementById("doc-rows").innerHTML = docs.documents.length
+      ? docs.documents.map(d => `<tr><td><b>${esc(d.title)}</b><br>
+          <span style="color:var(--muted);font-size:13px">${esc(d.preview)}…</span></td>
+          <td>${d.chunks}</td><td>${d.characters}</td>
+          <td><button class="btn small danger" data-del-doc="${d.doc_id}">Delete</button></td></tr>`).join("")
+      : '<tr><td colspan="4">No documents yet.</td></tr>';
+    document.getElementById("conv-rows").innerHTML = convs.conversations.length
+      ? convs.conversations.map(c => `<tr><td>${esc(c.title)}</td><td>${c.message_count}</td>
+          <td>${fmtDate(c.created_at)}</td></tr>`).join("")
+      : '<tr><td colspan="3">No conversations yet.</td></tr>';
+    document.getElementById("key-rows").innerHTML = keys.api_keys.map(k =>
+      `<tr><td>${esc(k.name)}${k.revoked ? ' <span class="chip">revoked</span>' : ""}</td>
+       <td class="mono">${esc(k.prefix)}</td><td>${k.scopes.join(", ")}</td>
+       <td>${k.last_used_at ? fmtDate(k.last_used_at) : "never"}</td>
+       <td>${k.revoked ? "" : `<button class="btn small danger" data-revoke="${k.id}">Revoke</button>`}</td></tr>`).join("");
+    document.getElementById("audit-rows").innerHTML = audit.entries.length
+      ? audit.entries.map(a => `<tr><td>${fmtDate(a.ts)}</td><td><b>${esc(a.action)}</b></td>
+          <td class="mono">${esc(JSON.stringify(a.detail))}</td></tr>`).join("")
+      : '<tr><td colspan="3">No audit entries yet.</td></tr>';
+    document.querySelectorAll("[data-del-doc]").forEach(b => b.onclick = async () => {
+      await api(`/api/v1/documents/${b.dataset.delDoc}`, { method: "DELETE" });
+      toast("Document deleted"); refresh();
+    });
+    document.querySelectorAll("[data-revoke]").forEach(b => b.onclick = async () => {
+      await api(`/api/v1/api-keys/${b.dataset.revoke}`, { method: "DELETE" });
+      toast("API key revoked"); refresh();
+    });
+  } catch (e) { toast(e.message); }
+}
+
+document.getElementById("doc-form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  try {
+    await api("/api/v1/documents", { method: "POST", body: JSON.stringify({
+      title: document.getElementById("doc-title").value,
+      text: document.getElementById("doc-text").value }) });
+    ev.target.reset(); toast("Document ingested"); refresh();
+  } catch (e) { toast(e.message); }
+});
+document.getElementById("key-form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  try {
+    const data = await api("/api/v1/api-keys", { method: "POST", body: JSON.stringify({
+      name: document.getElementById("key-name").value,
+      scopes: document.getElementById("key-scopes").value.split(",") }) });
+    const el = document.getElementById("new-key");
+    el.classList.remove("hidden");
+    el.textContent = `New API key (shown once): ${data.api_key}`;
+    toast("API key created"); refresh();
+  } catch (e) { toast(e.message); }
+});
+document.getElementById("switch-key").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  DocMind.store.key = document.getElementById("switch-key-input").value.trim();
+  toast("Switched API key"); refresh();
+});
+document.getElementById("reset-key").onclick = () => {
+  DocMind.store.key = DocMind.DEMO_KEY; toast("Back to demo key"); refresh();
+};
+refresh();
+</script>
+</body>
+</html>

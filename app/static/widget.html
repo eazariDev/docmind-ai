@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DocMind AI — Chat widget</title>
+<link rel="stylesheet" href="/static/styles.css">
+<style>body{background:#fff}.chat-log{height:calc(100vh - 190px)}</style>
+</head>
+<body>
+<section class="chat-card">
+  <div class="chat-head">
+    <div class="avatar">D</div>
+    <div><div class="name">DocMind Assistant <span class="dot"></span></div>
+    <div class="sub">Answers from our documents, with sources</div></div>
+  </div>
+  <div class="chat-log" id="chat-log">
+    <div class="msg bot">Hi! Ask me anything about our policies and products.</div>
+  </div>
+  <form class="chat-form" id="chat-form">
+    <input id="chat-input" placeholder="Type your question…" autocomplete="off">
+    <button class="btn" type="submit">Send</button>
+  </form>
+</section>
+<script src="/static/app.js"></script>
+<script>
+  // Embedders can pass ?key=dm_live_… (a chat-scoped key) in the iframe URL.
+  const key = new URLSearchParams(location.search).get("key");
+  if (key) DocMind.store.key = key;
+  DocMind.mountChat({ log: document.getElementById("chat-log"),
+                      form: document.getElementById("chat-form"),
+                      input: document.getElementById("chat-input") });
+</script>
+</body>
+</html>
